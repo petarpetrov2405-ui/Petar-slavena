@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Петър + Славена ❤️</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: #fff;
+    background:
+        radial-gradient(circle at top, #7b1648 0%, #350d28 40%, #10030c 100%);
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "❤️  ❤️  ❤️  ❤️  ❤️";
+    position: fixed;
+    top: 10px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    opacity: .12;
+    font-size: 25px;
+    pointer-events: none;
+}
+
+#app {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.card {
+    width: 100%;
+    max-width: 650px;
+    padding: 32px 22px;
+    text-align: center;
+    border-radius: 30px;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.20);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 20px 70px rgba(0,0,0,.55);
+    animation: appear .6s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+h1 {
+    font-size: clamp(30px, 8vw, 48px);
+    margin: 15px 0;
+}
+
+h2 {
+    font-size: clamp(25px, 7vw, 36px);
+    margin: 15px 0;
+}
+
+p {
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+.heart {
+    font-size: 65px;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    50% {
+        transform: scale(1.15);
+    }
+}
+
+button {
+    border: none;
+    border-radius: 50px;
+    padding: 15px 25px;
+    margin-top: 18px;
+    font-size: 17px;
+    font-weight: bold;
+    color: white;
+    background: linear-gradient(90deg,#ff3978,#ff0758);
+    box-shadow: 0 8px 25px rgba(255,0,90,.30);
+    cursor: pointer;
+}
+
+button:active {
+    transform: scale(.96);
+}
+
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.options button {
+    margin: 0;
+    width: 100%;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.20);
+}
+
+.question-number {
+    opacity: .65;
+    font-size: 14px;
+}
+
+.upload-label {
+    display: inline-block;
+    padding: 15px 25px;
+    margin-top: 18px;
+    border-radius: 50px;
+    background: linear-gradient(90deg,#ff3978,#ff0758);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#photoInput {
+    display: none;
+}
+
+.puzzle {
+    width: min(420px, 90vw);
+    aspect-ratio: 1;
+    margin: 25px auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+}
+
+.piece {
+    border-radius: 9px;
+    border: 2px solid rgba(255,255,255,.3);
+    background-repeat: no-repeat;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.piece.selected {
+    border: 4px solid white;
+    transform: scale(.94);
+    box-shadow: 0 0 20px rgba(255,255,255,.6);
+}
+
+.hidden-heart {
+    width: 105px;
+    height: 105px;
+    margin: 30px auto 10px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,.08);
+    box-shadow: 0 0 30px rgba(255,50,120,.35);
+    font-size: 55px;
+    animation: pulse 1.7s infinite;
+}
+
+.message {
+    font-size: 24px;
+    line-height: 1.6;
+    font-weight: bold;
+    animation: appear .8s ease;
+}
+
+.birthday {
+    text-align: left;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 5px;
+}
+
+.birthday h2 {
+    text-align: center;
+}
+
+.birthday p {
+    font-size: 18px;
+}
+
+.final-heart {
+    text-align: center;
+    font-size: 65px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="app"></div>
+
+<script>
+
+const app = document.getElementById("app");
+
+let currentQuestion = 0;
+let photoData = null;
+let puzzle = [];
+let selectedPiece = null;
+
+
+/* =========================
+   НАЧАЛО
+========================= */
+
+function showStart() {
+
+    app.innerHTML = `
+        <div class="card">
+
+            <div class="heart">❤️</div>
+
+            <h1>ПЕТЪР + СЛАВЕНА ❤️</h1>
+
+            <p>
+                Едно малко нещо от мен за теб 🥹❤️
+            </p>
+
+            <button onclick="showReady()">
+                Готова ли си? ❤️
+            </button>
+
+        </div>
+    `;
+}
+
+
+/* =========================
+   ГОТОВА ЛИ СИ
+========================= */
+
+function showReady() {
+
+    app.innerHTML = `
+        <div class="card">
+
+            <div class="heart">🥹❤️</div>
+
+            <h2>Готова ли си?</h2>
+
+            <p>
+                Имам нещо малко специално за теб...
+                ❤️
+            </p>
+
+            <button onclick="startQuestions()">
+                ЗАПОЧВАМЕ ❤️
+            </button>
+
+        </div>
+    `;
+}
+
+
+/* =========================
+   ПЪРВИТЕ ВЪПРОСИ
+   НЯМАТ ГРЕШЕН ОТГОВОР
+========================= */
+
+const questions = [
+    "Как се запознахме? ❤️",
+    "Къде беше първата ни среща? ❤️",
+    "Какво обичам? ❤️",
+    "Без какво не мога? ❤️"
+];
+
+function startQuestions() {
+
+    currentQuestion = 0;
+    showQuestion();
+
+}
+
+function showQuestion() {
+
+    app.innerHTML = `
+        <div class="card">
+
+            <div class="question-number">
+                ${currentQuestion + 1} / ${questions.length}
+            </div>
+
+            <h2>
+                ${questions[currentQuestion]}
+            </h2>
+
+            <p>
+                Натисни и продължи ❤️
+            </p>
+
+            <button onclick="nextQuestion()">
+                ПРОДЪЛЖИ ❤️
+            </button>
+
+        </div>
+    `;
+
+}
+
+function nextQuestion() {
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+
+        showQuestion();
+
+    } else {
+
+        showPhotoUpload();
+
+    }
+
+}
+
+
+/* =========================
+   СНИМКА
+========================= */
+
+function showPhotoUpload() {
+
+    app.innerHTML = `
+        <div class="card">
+
+            <div class="heart">📸❤️</div>
+
+            <h2>
+                Сега е време за една наша любима снимка ❤️
+            </h2>
+
+            <p>
+                Избери една ваша снимка от телефона си.
+                <br><br>
+                Тя ще стане част от следващата изненада. 🥹❤️
+            </p>
+
+            <label class="upload-label">
+                КАЧИ СНИМКА ❤️
+                <input
+                    id="photoInput"
+                    type="file"
+                    accept="image/*"
+                >
+            </label>
+
+        </div>
+    `;
+
+    document
+        .getElementById("photoInput")
+        .addEventListener("change", handlePhoto);
+
+}
+
+
+function handlePhoto(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        photoData = e.target.result;
+
+        createPuzzle();
+
+    };
+
+    reader.readAsDataURL(file);
+
+}
+
+
+/* =========================
+   ПЪЗЕЛ
+========================= */
+
+function createPuzzle() {
+
+    puzzle = [0,1,2,3,4,5,6,7,8];
+
+    do {
+
+        puzzle.sort(() => Math.random() - .5);
+
+    } while (isSolved());
+
+    selectedPiece = null;
+
+    app.innerHTML = `
+        <div class="card">
+
+            <div class="heart">🧩❤️</div>
+
+            <h2>
+                Подреди нашата снимка ❤️
+            </h2>
+
+            <p>
+                Натисни две части, за да ги размениш.
+            </p>
+
+            <div class="puzzle" id="puzzle"></div>
+
+        </div>
+    `;
+
+    drawPuzzle();
+
+}
+
+
+function drawPuzzle() {
+
+    const puzzleBox = document.getElementById("puzzle");
+
+    puzzleBox.innerHTML = "";
+
+    puzzle.forEach((pieceNumber, position) => {
+
+        const piece = document.createElement("div");
+
+        piece.className = "piece";
+
+        if (selectedPiece === position) {
+
+            piece.classList.add("selected");
+
+        }
+
+        const x = pieceNumber % 3;
+        const y = Math.floor(pieceNumber / 3);
+
+        piece.style.backgroundImage =
+            `url("${photoData}")`;
+
+        piece.style.backgroundSize = "300% 300%";
+
+        piece.style.backgroundPosition =
+            `${x * 50}% ${y * 50}%`;
+
+        piece.onclick = function() {
+
+            selectPiece(position);
+
+        };
+
+        puzzleBox.appendChild(piece);
+
+    });
+
+}
+
+
+function selectPiece(position) {
+
+    if (selectedPiece === null) {
+
+        selectedPiece = position;
+
+        drawPuzzle();
+
+        return;
+
+    }
+
+    if (selectedPiece === position) {
+
+        selectedPiece = null;
+
+        drawPuzzle();
+
+        return;
+
+    }
+
+    [
+        puzzle[selectedPiece],
+        puzzle[position]
+    ] = [
+        puzzle[position],
+        puzzle[selectedPiece]
+    ];
+
+    selectedPiece = null;
+
+    drawPuzzle();
+
+    if (isSolved()) {
+
+        setTimeout(showTogetherQuestion, 900);
+
+    }
+
+}
+
+
+function isSolved() {
+
+    return puzzle.every(
+        (piece, index) => piece === index
+    );
+
+}
+
+
+/* =========================
+   ВЪПРОСЪТ СЪС СКРИТИЯ
+   ОТГОВОР ❤️
+========================= */
+
+function showTogetherQuestion() {
+
+    app.innerHTML = `
+        <div class="card">
+
+            <div class="heart">🥹❤️</div>
+
+            <h2>
+                Какво обичам да правя,
+                докато сме заедно? ❤️
+            </h2>
+
+            <div class="options">
+
+                <button>
+                    🎬 Гледане на филми
+                </button>
+
+                <button>
+                    🍽️ Да ме нахраниш
+                </button>
+
+                <button>
+                    🥰 Да те цункам и гушкам
+                </button>
+
+                <button
+                    class="hidden-heart"
+                    onclick="showHeartMessage()"
+                    aria-label="Сърце"
+                >
+                    ❤️
+                </button>
+
+            </div>
+
+        </div>
+    `;
+
+}
+
+
+/* =========================
+   СКРИТИЯТ ОТГОВОР
+========================= */
+
+function showHeartMessage() {
+
+    app.innerHTML = `
+        <div class="card">
+
+            <div class="heart">❤️</div>
+
+            <p class="message">
+                Да бъдем заедно, каквото и да правим,
+                защото с теб всичко обичам да правя. ❤️
+            </p>
+
+            <button onclick="showNextMessage()">
+                ПРОДЪЛЖИ ❤️
+            </button>
+
+        </div>
+    `;
+
+}
+
+
+/* =========================
+   „ИСКАМ ДА ТИ КАЖА...“
+========================= */
+
+function showNextMessage() {
+
+    app.innerHTML = `
+        <div class="card">
+
+            <div class="heart">🥹❤️</div>
+
+            <h2>
+                Искам да ти кажа нещо… ❤️
+            </h2>
+
+            <button onclick="showBirthday()">
+                ПРОДЪЛЖИ ❤️
+            </button>
+
+        </div>
+    `;
+
+}
+
+
+/* =========================
+   ФИНАЛНО ПОЖЕЛАНИЕ
+========================= */
+
+function showBirthday() {
+
+    app.innerHTML = `
+        <div class="card birthday">
+
+            <div class="final-heart">
+                🎂❤️
+            </div>
+
+            <h2>
+                ❤️ Честит рожден ден любов моя ❤️
+            </h2>
+
+            <p>
+                Пожелавам ти от цялото си сърце да бъдеш здрава щастлива и винаги да имаш усмивка на лицето 🥹❤️ Пожелавам ти всеки твой ден да бъде изпълнен с любов топлина и красиви моменти
+            </p>
+
+            <p>
+                Искам да ти благодаря за нещо което може би никога няма да мога да ти опиша напълно с думи ❤️ Ти ме научи отново да вярвам в любовта Показа ми че мога да бъда обичан истински и че любовта може да бъде красива искрена и истинска ❤️
+            </p>
+
+            <p>
+                През тези 8 месеца ти винаги си била до мен Помагала си ми за всичко подкрепяла си ме и си била човекът на когото мога да разчитам 🫶🏻 Никога няма да забравя това и винаги ще го ценя
+            </p>
+
+            <p>
+                Благодаря ти че те има в живота ми ❤️ Благодаря ти за всяка усмивка всяка прегръдка всеки разговор и всеки момент който сме споделили Ти направи дните ми по хубави и живота ми по смислен ❤️
+            </p>
+
+            <p>
+                Искам да продължим да създаваме още безброй спомени заедно 🥹 Да се смеем да мечтаем да се подкрепяме и да преминаваме през всичко заедно ❤️
+            </p>
+
+            <p>
+                Бъди винаги себе си защото точно такава те обичам ❤️
+            </p>
+
+            <p>
+                Честит рожден ден мое момиче 🎂❤️ Благодаря ти за тези прекрасни 8 месеца и за това че ми показа какво означава да обичаш и да бъдеш обичан
+            </p>
+
+            <p>
+                Обичам те безкрайно много ❤️🥹😘
+            </p>
+
+        </div>
+    `;
+
+}
+
+
+/* =========================
+   СТАРТИРАМЕ
+========================= */
+
+showStart();
+
+</script>
+
+</body>
+</html>
